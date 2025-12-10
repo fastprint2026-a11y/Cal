@@ -1,318 +1,186 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Binance Futures Scanner + Leverage Recommender</title>
+<meta charset="UTF-8" />
+<title>Futures Scanner Tanpa Backend</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <style>
-  :root{
-    --bg:#0b1220; --card:#0f1720; --muted:#98a0b3; --accent:#22c55e;
-    --danger:#ff6b6b; --glass: rgba(255,255,255,0.03);
-    --table-header: rgba(255,255,255,0.04);
-  }
-  body{font-family: Inter, system-ui, Arial; background:linear-gradient(180deg,#06080b 0%,#0b1220 100%); color:#e6eef8; margin:0; padding:18px;}
-  .wrap{max-width:1200px;margin:0 auto;}
-  header{display:flex;gap:16px;align-items:center; margin-bottom:14px;}
-  h1{font-size:18px;margin:0}
-  p.lead{margin:0;color:var(--muted); font-size:13px}
-  .card{background:var(--card); padding:14px; border-radius:12px; box-shadow: 0 6px 20px rgba(2,6,23,0.6); margin-bottom:12px;}
-  .controls{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
-  label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px;}
-  input, select, button{width:100%; padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:var(--glass); color:inherit; font-size:14px;}
-  button.primary{background:linear-gradient(90deg,#16a34a,#22c55e); border:none; color:#042012; font-weight:600; cursor:pointer;}
-  .small{font-size:13px;padding:8px;}
-  .flex{display:flex;gap:8px;align-items:center;}
-  .result-meta{display:flex;gap:12px; flex-wrap:wrap; margin-top:10px;}
-  .meta{background:var(--table-header);padding:8px;border-radius:10px; font-size:13px;}
-  table{width:100%; border-collapse:collapse; margin-top:12px;}
-  th,td{padding:10px;text-align:left;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.03)}
-  th{background:var(--table-header); position:sticky; top:0; z-index:2}
-  .green{color:#7ef5a5} .red{color:#ff9aa2} .muted{color:var(--muted)}
-  .tiny{font-size:12px;color:var(--muted)}
-  .pill{padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.03);font-size:12px}
-  .reason{font-size:12px;color:var(--muted);max-width:320px}
-  .warn{background:linear-gradient(90deg,#3b1b1b,#2a1010); padding:10px;border-radius:8px;color:#ffd9d9}
-  a.binance{color:#ffd166;text-decoration:none}
-  @media (max-width:900px){
-    .controls{grid-template-columns:repeat(2,1fr)}
-  }
-  @media (max-width:560px){
-    .controls{grid-template-columns:1fr}
-    table, thead, tbody, th, td, tr { display:block; }
-    th{display:none}
-    td{border:none; padding:8px 0}
-  }
+    body {
+        background: #0a0a0a;
+        color: #f2f2f2;
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+    }
+    h2 { color: #00eaff; margin-bottom: 10px; }
+    .card {
+        background: #111;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border: 1px solid #222;
+    }
+    button {
+        background: #00eaff;
+        color: #000;
+        border: none;
+        padding: 10px 15px;
+        margin-top: 5px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    button:hover { background: #00bcd4; }
+
+    input, textarea {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #333;
+        background: #1a1a1a;
+        color: #fff;
+        margin-top: 5px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+        font-size: 15px;
+    }
+    th, td {
+        border-bottom: 1px solid #222;
+        padding: 8px;
+        text-align: left;
+    }
+    th { background: #111; }
+    .green { color: #00ff95; }
+    .red { color: #ff4b4b; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>Binance Futures Scanner — Leverage Recommender</h1>
-      <p class="lead">Scan perpetual futures (USDT-M). Sistem rekomendasi leverage berbasis volatilitas & likuiditas.</p>
-    </div>
-  </header>
 
-  <div class="card">
-    <div class="controls">
-      <div>
-        <label>Market</label>
-        <select id="market">
-          <option value="futures">Futures (USDT-M)</option>
-          <option value="spot">Spot (USDT)</option>
-        </select>
-      </div>
+<h2>Futures Market Scanner — Tanpa Backend</h2>
 
-      <div>
-        <label>Quote / Suffix</label>
-        <select id="quote">
-          <option value="USDT">USDT</option>
-          <option value="BUSD">BUSD</option>
-        </select>
-      </div>
+<div class="card">
+    <h3>🔍 Scan Semua Futures USDT</h3>
+    <button onclick="scanAll()">Scan Sekarang</button>
+</div>
 
-      <div>
-        <label>Min. Quote Volume (24h)</label>
-        <input type="number" id="minVol" value="100000" />
-        <small class="tiny">nilai dalam quote currency (contoh: USDT)</small>
-      </div>
+<div class="card">
+    <h3>📝 Pilih Coin Manual</h3>
+    <p>Format: BTCUSDT, ETHUSDT, SOLUSDT</p>
+    <textarea id="manualInput" rows="3"></textarea>
+    <button onclick="scanManual()">Scan Coin Manual</button>
+</div>
 
-      <div>
-        <label>Min. Price</label>
-        <input type="number" id="minPrice" value="0.01" step="0.01" />
-      </div>
-
-      <div>
-        <label>Sort by</label>
-        <select id="sortBy">
-          <option value="volatility">Volatility (abs 24h%)</option>
-          <option value="volume">Quote Volume</option>
-          <option value="change">24h Change %</option>
-        </select>
-      </div>
-
-      <div>
-        <label>Top results</label>
-        <input type="number" id="limit" value="50" />
-      </div>
-
-      <div>
-        <label>Exchange rate (IDR per USDT)</label>
-        <input type="number" id="idrRate" value="16000" />
-      </div>
-
-      <div>
-        <label>Scan</label>
-        <button class="primary" id="scanBtn">🔍 Start Scan</button>
-      </div>
-    </div>
-
-    <div class="result-meta" style="margin-top:12px;">
-      <div class="meta">Status: <span id="status">idle</span></div>
-      <div class="meta">Pairs scanned: <b id="scanned">0</b></div>
-      <div class="meta">Results: <b id="resultsCount">0</b></div>
-      <div class="meta">Last update: <span id="lastUpdate">-</span></div>
-    </div>
-
-    <div style="margin-top:12px" id="warningBox" class="warn" hidden>
-      ⚠️ Perhatian: Data berasal dari API publik Binance Futures. Bila fetch gagal karena CORS, jalankan di server lokal atau gunakan proxy (hati-hati). Rekomendasi leverage hanyalah saran — selalu cek orderbook & liquid price.
-    </div>
-
-    <div style="margin-top:12px" id="resultsArea"></div>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-top:0">How recommendation works (rules)</h3>
-    <ol class="tiny">
-      <li>Volatility = |priceChangePercent| (24h). Semakin tinggi → semakin kecil leverage yang direkomendasikan.</li>
-      <li>Liquidity (quoteVolume) memodulasi leverage: <i>low volume → reduce leverage</i>.</li>
-      <li>Final recommended leverage dihitung dari tabel threshold (lihat code). Anda bisa ubah threshold di source.</li>
-      <li>Ini bukan financial advice — hanya tool untuk membantu menilai risiko.</li>
-    </ol>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-top:0">Scan Results</h3>
-    <div style="overflow:auto; max-height:520px;">
-      <table id="resultsTable">
+<div class="card">
+    <h3>📊 Hasil Scan</h3>
+    <div id="status">Belum scan...</div>
+    <table id="resultTable">
         <thead>
-          <tr>
-            <th>#</th>
-            <th>Symbol</th>
-            <th>Price</th>
-            <th>24h Change %</th>
-            <th>Abs Volatility</th>
-            <th>QuoteVol (24h)</th>
-            <th>Rec Leverage</th>
-            <th>Reason</th>
-            <th>Action</th>
-          </tr>
+            <tr>
+                <th>Pair</th>
+                <th>Harga</th>
+                <th>24h%</th>
+                <th>Volume</th>
+                <th>Volatility</th>
+                <th>Leverage</th>
+            </tr>
         </thead>
-        <tbody id="resultsTbody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <footer style="text-align:center;color:var(--muted);font-size:13px;margin-top:8px">
-    Built for you — selalu cek orderbook & market depth sebelum trade. Use responsibly.
-  </footer>
+        <tbody></tbody>
+    </table>
 </div>
 
 <script>
-(async function(){
-  const scanBtn = document.getElementById('scanBtn');
-  const statusEl = document.getElementById('status');
-  const scannedEl = document.getElementById('scanned');
-  const resultsCountEl = document.getElementById('resultsCount');
-  const lastUpdateEl = document.getElementById('lastUpdate');
-  const resultsTbody = document.getElementById('resultsTbody');
-  const warningBox = document.getElementById('warningBox');
+// Proxy tanpa CORS
+const PROXY = "https://api.allorigins.win/raw?url=";
 
-  // Recommendation rules (tweakable)
-  const rules = [
-    // [volatilityMax, minQuoteVol, recommendedLeverage]
-    // volatility = abs(24h change %)
-    {volMax: 2, volMin: 100000, lev: 50, note: "Low vol, high liquidity → can use high leverage (still risky)"},
-    {volMax: 5, volMin: 50000, lev: 25, note: "Low-medium vol → moderate leverage"},
-    {volMax: 10, volMin: 20000, lev: 10, note: "Medium vol → moderate-low leverage"},
-    {volMax: 20, volMin: 5000, lev: 5, note: "High vol → low leverage"},
-    {volMax: 1000, volMin: 0, lev: 2, note: "Very high vol → minimal leverage recommended"}
-  ];
+// ================================
+// REKOMENDASI LEVERAGE
+// ================================
+function leverageRecommendation(vol) {
+    if (vol < 1) return "50x (low risk)";
+    if (vol < 2) return "25x (medium)";
+    if (vol < 3) return "10x (medium-high)";
+    return "5x (high volatility)";
+}
 
-  // Helper: recommend leverage given absChange% and quoteVol
-  function recommendLeverage(absChange, quoteVol){
-    for(let r of rules){
-      if(absChange <= r.volMax && quoteVol >= r.volMin) return {lev:r.lev, reason:r.note};
-    }
-    // fallback: reduce by factor if volume low
-    return {lev:2, reason: "Low liquidity or extremely volatile — keep leverage minimal"};
-  }
+// ================================
+// RENDER TABLE
+// ================================
+function renderTable(data) {
+    const tbody = document.querySelector("#resultTable tbody");
+    tbody.innerHTML = "";
 
-  function formatNum(n){
-    if(n === null || n === undefined || isNaN(n)) return '-';
-    if(Math.abs(n) >= 1e9) return (n/1e9).toFixed(2) + 'B';
-    if(Math.abs(n) >= 1e6) return (n/1e6).toFixed(2) + 'M';
-    if(Math.abs(n) >= 1e3) return (n/1e3).toFixed(1) + 'K';
-    return Number(n).toLocaleString();
-  }
-
-  async function fetchData(market){
-    // Futures: fapi.binance.com
-    // Spot: api.binance.com
-    const base = market === 'futures' ? 'https://fapi.binance.com' : 'https://api.binance.com';
-    const url = base + (market === 'futures' ? '/fapi/v1/ticker/24hr' : '/api/v3/ticker/24hr');
-    const res = await fetch(url);
-    if(!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    return data;
-  }
-
-  scanBtn.addEventListener('click', async ()=>{
-    statusEl.textContent = 'scanning…';
-    warningBox.hidden = false;
-    resultsTbody.innerHTML = '';
-    scannedEl.textContent = '0';
-    resultsCountEl.textContent = '0';
-    lastUpdateEl.textContent = '-';
-    try{
-      const market = document.getElementById('market').value;
-      const quote = document.getElementById('quote').value;
-      const minVol = parseFloat(document.getElementById('minVol').value) || 0;
-      const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
-      const sortBy = document.getElementById('sortBy').value;
-      const limit = parseInt(document.getElementById('limit').value) || 50;
-      const idrRate = parseFloat(document.getElementById('idrRate').value) || 16000;
-
-      statusEl.textContent = 'fetching api…';
-      const raw = await fetchData(market);
-      statusEl.textContent = 'processing data…';
-
-      // Filter symbols by quote (e.g., USDT) and by price, volume
-      let items = raw
-        .filter(it => it.symbol && it.symbol.endsWith(quote))
-        .map(it => {
-          // fields: lastPrice, priceChangePercent, quoteVolume
-          const price = parseFloat(it.lastPrice || it.price || it.close);
-          const change = parseFloat(it.priceChangePercent || 0);
-          const absVol = Math.abs(change);
-          const qvol = parseFloat(it.quoteVolume || 0);
-          return {
-            symbol: it.symbol,
-            price,
-            change,
-            absVol,
-            quoteVolume: qvol,
-            raw: it
-          };
-        })
-        .filter(it => it.price >= minPrice && it.quoteVolume >= minVol);
-
-      scannedEl.textContent = raw.length;
-      // sort
-      if(sortBy === 'volatility') items.sort((a,b)=> b.absVol - a.absVol);
-      if(sortBy === 'volume') items.sort((a,b)=> b.quoteVolume - a.quoteVolume);
-      if(sortBy === 'change') items.sort((a,b)=> b.change - a.change);
-
-      // limit results
-      items = items.slice(0, limit);
-
-      // Build table rows
-      resultsTbody.innerHTML = '';
-      let idx = 0;
-      for(const it of items){
-        idx++;
-        const rec = recommendLeverage(it.absVol, it.quoteVolume);
-        const recEl = `<span class="pill">${rec.lev}x</span>`;
-        const reason = rec.reason + ` • vol:${it.absVol.toFixed(2)}% • qVol:${formatNum(it.quoteVolume)}`
-        const priceId = 'p'+idx;
-        const binanceFLink = market === 'futures'
-          ? `https://www.binance.com/en/futures/${it.symbol.replace('USDT','PERP')}`
-          : `https://www.binance.com/en/trade/${it.symbol.replace('USDT','_USDT')}`;
-        const row = document.createElement('tr');
-        row.innerHTML = `
-          <td>${idx}</td>
-          <td><b>${it.symbol}</b><div class="tiny muted">${it.raw.symbol || ''}</div></td>
-          <td>${it.price ? Number(it.price).toLocaleString() : '-' } <div class="tiny muted">IDR ${(it.price ? (it.price*idrRate).toLocaleString() : '-')}</div></td>
-          <td class="${it.change>=0?'green':'red'}">${it.change.toFixed(2)}%</td>
-          <td>${it.absVol.toFixed(2)}%</td>
-          <td>${formatNum(it.quoteVolume)}</td>
-          <td>${recEl}</td>
-          <td class="reason">${reason}</td>
-          <td>
-            <div style="display:flex;gap:6px">
-              <button class="small" data-symbol="${it.symbol}" data-link="${binanceFLink}">Copy</button>
-              <a class="small" href="${binanceFLink}" target="_blank">Open</a>
-            </div>
-          </td>
+    data.forEach(d => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${d.symbol}</td>
+            <td>$${Number(d.lastPrice).toLocaleString()}</td>
+            <td class="${d.priceChangePercent >= 0 ? 'green' : 'red'}">
+                ${d.priceChangePercent}%
+            </td>
+            <td>$${Number(d.volume).toLocaleString()}</td>
+            <td>${d.volatility}%</td>
+            <td>${leverageRecommendation(d.volatility)}</td>
         `;
-        resultsTbody.appendChild(row);
-      }
-
-      resultsCountEl.textContent = items.length;
-      lastUpdateEl.textContent = new Date().toLocaleString();
-      statusEl.textContent = 'done';
-    } catch (err) {
-      statusEl.textContent = 'error';
-      console.error(err);
-      alert('Gagal fetch data dari Binance. Jika muncul error CORS, jalankan file ini di server lokal (live server) atau gunakan proxy untuk testing. Error: ' + err.message);
-    }
-  });
-
-  // delegate click for copy buttons
-  document.addEventListener('click', (ev) => {
-    const btn = ev.target.closest('button[data-symbol]');
-    if(!btn) return;
-    const symbol = btn.dataset.symbol;
-    const link = btn.dataset.link;
-    navigator.clipboard?.writeText(symbol).then(()=>{
-      btn.textContent = 'Copied';
-      setTimeout(()=> btn.textContent = 'Copy',900);
-    }).catch(()=> {
-      window.prompt('Copy symbol manually:', symbol);
+        tbody.appendChild(tr);
     });
-  });
+}
 
-})();
+// ================================
+// SCAN SEMUA MARKET
+// ================================
+async function scanAll() {
+    document.getElementById("status").innerHTML = "⏳ Mengambil data...";
+
+    const url = `${PROXY}${encodeURIComponent("https://fapi.binance.com/fapi/v1/ticker/24hr")}`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    const filtered = data
+        .filter(x => x.symbol.endsWith("USDT"))
+        .map(x => ({
+            ...x,
+            volatility: Math.abs(Number(x.priceChangePercent))
+        }))
+        .sort((a, b) => b.volatility - a.volatility);
+
+    renderTable(filtered);
+    document.getElementById("status").innerHTML = `✔ Ditemukan ${filtered.length} coin`;
+}
+
+// ================================
+// SCAN MANUAL
+// ================================
+async function scanManual() {
+    const input = document.getElementById("manualInput").value;
+    if (!input) return alert("Masukkan minimal 1 pair!");
+
+    const symbols = input
+        .split(",")
+        .map(s => s.trim().toUpperCase())
+        .filter(s => s !== "");
+
+    document.getElementById("status").innerHTML = "⏳ Mengambil data...";
+
+    const results = [];
+
+    for (let s of symbols) {
+        const url = `${PROXY}${encodeURIComponent("https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=" + s)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        results.push({
+            ...data,
+            volatility: Math.abs(Number(data.priceChangePercent))
+        });
+    }
+
+    renderTable(results);
+    document.getElementById("status").innerHTML = `✔ Scan Selesai (${results.length})`;
+}
 </script>
+
 </body>
 </html>
